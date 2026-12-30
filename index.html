@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RSS News Reader 5.3</title>
+<title>RSS News Reader 5.4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:16px system-ui,Arial;color:#203047;background:#f1f5f9}
@@ -62,7 +62,7 @@ footer{text-align:center;color:#64748b;padding:25px}
 </style>
 </head>
 <body>
-<header><div><h1>◉ RSS News Reader 5.3</h1><p>Google News · Bing News · ANSA · Astrospace</p></div></header>
+<header><div><h1>◉ RSS News Reader 5.4</h1><p>Google News · Bing News · ANSA · Astrospace</p></div></header>
 <main>
 <div class="top-panels">
 <section class="panel search-panel">
@@ -385,7 +385,7 @@ function deleteSaved(name) {
   writeStored(data); refreshSaved(); autoSync();
 }
 function exportJson() {
-  const blob = new Blob([JSON.stringify({app: 'rss_news_reader', version: 5, searches: stored()}, null, 1)], {type: 'application/json'});
+  const blob = new Blob([JSON.stringify({app: 'rss_news_reader', version: 5, searches: Object.fromEntries(Object.entries(stored()).filter(([, v]) => !v.deleted))}, null, 1)], {type: 'application/json'});
   downloadBlob(blob, 'ricerche-rss.json');
 }
 async function importJson(file) {
@@ -393,10 +393,17 @@ async function importJson(file) {
     const d = JSON.parse(await file.text());
     const incoming = d.searches || d;
     if (typeof incoming !== 'object' || Array.isArray(incoming)) throw Error('formato non riconosciuto');
-    const clean = {};
-    for (const [k, v] of Object.entries(incoming)) if (v && typeof v === 'object' && (v.fields || v.deleted)) clean[k] = {...v, updated: v.updated || Date.now()};
-    writeStored(mergeSaved(stored(), clean)); refreshSaved();
-    $('status').textContent = 'Importate ' + Object.keys(clean).length + ' ricerche da ' + file.name;
+    const data = stored(), now = Date.now();
+    let added = 0, replaced = 0, skipped = 0;
+    Object.entries(incoming).forEach(([name, v], i) => {
+      if (!v || typeof v !== 'object' || v.deleted || !v.fields) { skipped++; return; }
+      const known = (v.sources || []).filter(s => names[s]);   // fonti non piu' esistenti (es. WIRED) vengono ignorate
+      if (data[name] && !data[name].deleted) replaced++; else added++;
+      // L'importazione e' una scelta esplicita: le ricerche del file vincono anche su cancellazioni piu' recenti.
+      data[name] = {fields: v.fields, sources: known.length ? known : Object.keys(names), requestOverride: v.requestOverride || null, updated: now + i};
+    });
+    writeStored(data); refreshSaved();
+    $('status').textContent = `Importazione da ${file.name}: ${added} nuove, ${replaced} sostituite` + (skipped ? `, ${skipped} ignorate (cancellate o non valide)` : '') + '.';
     autoSync();
   } catch (e) { alert('Importazione non riuscita: ' + e.message); }
 }
@@ -545,6 +552,7 @@ if ($('archiveKey').value) sync();
 </script>
 </body>
 </html>
+
 
 
 
