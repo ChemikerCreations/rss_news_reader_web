@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RSS News Reader 5.4</title>
+<title>RSS News Reader 5.5</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:16px system-ui,Arial;color:#203047;background:#f1f5f9}
@@ -62,7 +62,7 @@ footer{text-align:center;color:#64748b;padding:25px}
 </style>
 </head>
 <body>
-<header><div><h1>◉ RSS News Reader 5.4</h1><p>Google News · Bing News · ANSA · Astrospace</p></div></header>
+<header><div><h1>◉ RSS News Reader 5.5</h1><p>Google News · Bing News · ANSA · Astrospace · fonti tecnico-scientifiche</p></div></header>
 <main>
 <div class="top-panels">
 <section class="panel search-panel">
@@ -98,13 +98,8 @@ footer{text-align:center;color:#64748b;padding:25px}
 </section>
 <section class="panel sources-panel">
   <h2>Fonti</h2>
-  <div id="choices">
-    <label class="check"><input type="checkbox" value="ansa" checked> ANSA</label>
-    <label class="check"><input type="checkbox" value="google" checked> Google News</label>
-    <label class="check"><input type="checkbox" value="bing" checked> Bing News</label>
-    <label class="check"><input type="checkbox" value="astrospace" checked> Astrospace</label>
-  </div>
-  <p class="muted">All'apertura: 3 anteprime per fonte. Dopo una ricerca: tutti i risultati disponibili.</p>
+  <div id="choices"></div>
+  <p class="muted">All'apertura: 1 anteprima per fonte. Dopo una ricerca: tutti i risultati disponibili.</p>
   <p id="status" role="status"></p>
 </section>
 </div>
@@ -144,12 +139,14 @@ footer{text-align:center;color:#64748b;padding:25px}
 'use strict';
 const API = 'https://rss-news-reader.onrender.com';
 const STORAGE = 'rss_news_reader_saved_v34', KEYSTORE = 'rss_news_reader_archive_key';
-const names = {ansa: 'ANSA', astrospace: 'Astrospace', google: 'Google News', bing: 'Bing News'};
+const names = {ansa: 'ANSA', google: 'Google News', bing: 'Bing News', astrospace: 'Astrospace', punto: 'Punto Informatico', hdblog: 'HDblog', tomshw: "Tom's Hardware IT",agendadigitale: 'Agenda Digitale', italiantech: 'Italian Tech', ieee: 'IEEE Spectrum (EN)', mit: 'MIT Tech Review (EN)'};
+const PREVIEW = 1;   // notizie per fonte all'apertura
 const FIELDS = ['words', 'keywords', 'phrase', 'exclude', 'site', 'alt', 'period', 'local'];
 const FULL_LIMIT = 300;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+$('choices').innerHTML = Object.entries(names).map(([k, n]) => `<label class="check"><input type="checkbox" value="${k}" checked> ${esc(n)}</label>`).join('');
 const BAD = new Set(), PROXIED = new Set();   // miniature fallite / da servire tramite proxy
 let requestOverride = null, state = {}, searched = false, sequence = 0;
 
@@ -229,7 +226,7 @@ async function fetchSource(def, source, limit, offset = 0) {
   // Meno di 3 notizie nelle 24h con query vuota: mostra le ultime disponibili senza filtro, segnalandolo.
   const empty = !queryFor(def, source).trim() && !altsFor(def, source).length;
   const recent = (def.requestOverride?.period ?? def.fields.period) === '1d';
-  if ((source === 'bing' || source === 'astrospace') && empty && recent && (!data || data.total < 3)) {
+  if (source !== 'google' && empty && recent && (!data || data.total < PREVIEW)) {
     try {
       const unfiltered = await fetchNews(def, source, limit, offset, '');
       if (unfiltered.total > (data?.total || 0)) { data = unfiltered; error = null; fallback = true; }
@@ -276,7 +273,7 @@ async function reload(full = false) {
   $('status').textContent = full ? 'Ricerca in corso...' : 'Caricamento anteprime...';
   $('search').disabled = true;
   await Promise.all(sources.map(async source => {
-    const result = await fetchSource(def, source, full ? FULL_LIMIT : 3);
+    const result = await fetchSource(def, source, full ? FULL_LIMIT : PREVIEW);
     if (ticket !== sequence) return;
     state[source] = result;
     render();
@@ -552,6 +549,8 @@ if ($('archiveKey').value) sync();
 </script>
 </body>
 </html>
+
+
 
 
 
