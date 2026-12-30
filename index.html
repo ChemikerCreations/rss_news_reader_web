@@ -1,9 +1,9 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RSS News Reader 5.0</title>
+<title>RSS News Reader 5.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:16px system-ui,Arial;color:#203047;background:#f1f5f9}
@@ -62,7 +62,7 @@ footer{text-align:center;color:#64748b;padding:25px}
 </style>
 </head>
 <body>
-<header><div><h1>◉ RSS News Reader 5.0</h1><p>Google News · Bing News · ANSA · WIRED</p></div></header>
+<header><div><h1>◉ RSS News Reader 5.1</h1><p>Google News · Bing News · ANSA · WIRED</p></div></header>
 <main>
 <div class="top-panels">
 <section class="panel search-panel">
@@ -227,13 +227,13 @@ async function fetchNews(def, source, limit, offset = 0, periodOverride) {
 async function fetchSource(def, source, limit, offset = 0) {
   let data = null, error = null, fallback = false;
   try { data = await fetchNews(def, source, limit, offset); } catch (e) { error = e.message; }
-  // Feed vuoto nelle 24h con query vuota: mostra le ultime notizie senza filtro, segnalandolo.
+  // Meno di 3 notizie nelle 24h con query vuota: mostra le ultime disponibili senza filtro, segnalandolo.
   const empty = !queryFor(def, source).trim() && !altsFor(def, source).length;
   const recent = (def.requestOverride?.period ?? def.fields.period) === '1d';
-  if ((source === 'bing' || source === 'wired') && empty && recent && (!data || !data.articles.length)) {
+  if ((source === 'bing' || source === 'wired') && empty && recent && (!data || data.total < 3)) {
     try {
       const unfiltered = await fetchNews(def, source, limit, offset, '');
-      if (unfiltered.articles.length) { data = unfiltered; error = null; fallback = true; }
+      if (unfiltered.total > (data?.total || 0)) { data = unfiltered; error = null; fallback = true; }
     } catch (e) { if (!error) error = 'Nessun articolo nelle ultime 24 ore; controllo senza filtro fallito: ' + e.message; }
   }
   return data
@@ -330,7 +330,7 @@ function render() {
     return `<section class="group"><h2>${esc(names[s])} <small>${v.loading ? 'in caricamento' : v.items.length + ' di ' + v.total}</small></h2>
 ${v.loading ? '<p class="muted">Caricamento notizie in corso...</p>' : ''}
 ${v.error ? `<p style="color:#b91c1c">Errore fonte: ${esc(v.error)}</p>` : ''}
-${v.fallback ? '<p class="note">Nessun risultato nelle ultime 24 ore: sono mostrate notizie senza filtro temporale. Le date potrebbero essere precedenti.</p>' : ''}
+${v.fallback ? '<p class="note">Poche notizie nelle ultime 24 ore: sono mostrate le ultime disponibili senza filtro temporale. Le date possono essere precedenti.</p>' : ''}
 ${v.relaxed ? '<p class="note">Nessun risultato con la frase esatta: mostrati i risultati cercando le stesse parole senza virgolette.</p>' : ''}
 ${(v.variants || []).length > 1 ? `<p class="note info">Cercate ${v.variants.length} varianti: ${esc(v.variants.join(' · '))}</p>` : ''}
 <div class="grid">${rows.map(a => `<article class="card"><div class="thumb">${thumb(a)}</div><div class="content"><span class="source">${esc(names[s])}</span><h3>${esc(a.title)}</h3><p>${esc((a.summary || 'Nessuna sintesi disponibile').slice(0, 480))}</p><div class="foot"><small>${esc(date(a.published))}</small>${safe(a.link) ? `<a target="_blank" rel="noopener noreferrer" href="${esc(a.link)}">Leggi articolo ↗</a>` : ''}</div></div></article>`).join('')}</div>
@@ -546,3 +546,4 @@ if ($('archiveKey').value) sync();
 </script>
 </body>
 </html>
+
