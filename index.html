@@ -3,118 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RSS News Reader 5.5</title>
+<title>RSS News Reader 5.6</title>
 <style>
+:root{--navy:#0f2038;--navy2:#1a3250;--accent:#f0782a;--accent2:#d9621a;--ink:#1d2b40;--mute:#5d6f86;--line:#d6e0ec}
 *{box-sizing:border-box}
-body{margin:0;font:16px system-ui,Arial;color:#203047;background:#f1f5f9}
-header{background:#102037;color:#fff;padding:14px 20px}
-header div,main{max-width:1120px;margin:auto}
-header h1{margin:0;font-size:22px}
-header p{margin:5px 0 0;font-size:12px;color:#cbd5e1}
-main{padding:12px}
-.panel,.card{background:#fff;border:1px solid #dbe3ee;border-radius:15px;padding:14px;margin-bottom:12px}
-.panel h2{font-size:17px;margin:0 0 12px}
-.row{display:flex;flex-wrap:wrap;gap:9px;align-items:end}
-.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
-input,select,button,textarea{font:inherit;font-size:13px;padding:8px 10px;border-radius:7px}
-input,select,textarea{border:1px solid #cbd5e1;width:100%}
+body{margin:0;font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#0d1c30 url(bg.svg) center top/cover fixed no-repeat}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(9,20,36,.55),rgba(9,20,36,.78));z-index:-1}
+header{background:rgba(10,22,40,.82);backdrop-filter:blur(6px);border-bottom:2px solid var(--accent);color:#fff;padding:8px 16px;position:sticky;top:0;z-index:20}
+header .bar{max-width:1180px;margin:auto;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:18px;letter-spacing:.2px}
+header h1 small{color:#9fb6d1;font-weight:500;font-size:11px;margin-left:4px}
+header p{margin:0;font-size:11px;color:#b6c8de}
+main{max-width:1180px;margin:auto;padding:10px 12px 20px}
+.panel{background:rgba(255,255,255,.93);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.5);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 4px 18px rgba(0,0,0,.22)}
+.panel h2{font-size:14px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:end}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px 8px}
+.field{display:flex;flex-direction:column;gap:2px;min-width:120px;flex:1}
+.field.wide{grid-column:span 2}
+input,select,button,textarea{font:inherit;font-size:12.5px;padding:6px 8px;border-radius:7px}
+input,select,textarea{border:1px solid #c3d0e0;width:100%;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #ffb98a;border-color:var(--accent)}
 textarea{resize:vertical;font-family:inherit}
-button{border:0;background:#e86a20;color:#fff;cursor:pointer;font-weight:650}
+button{border:0;background:var(--accent);color:#fff;cursor:pointer;font-weight:650;transition:background .15s,transform .05s}
+button:hover:not(:disabled){background:var(--accent2)}button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.55;cursor:default}
-.secondary{background:#25354c}.danger{background:#a42b2b}.small{font-size:12px;padding:5px 9px}
-label{font-weight:650;font-size:12px}
-.check{display:inline-flex;align-items:center;gap:6px;font-weight:600}
-.check input{width:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:15px}
-.card{padding:0;overflow:hidden;display:flex;flex-direction:column;margin:0;scroll-margin-top:16px}
-.thumb{height:155px;background:#e2e8f0;display:flex;justify-content:center;align-items:center;color:#64748b;font-size:13px}
-.thumb img{height:100%;width:100%;object-fit:cover}
-.content{padding:17px;display:flex;flex-direction:column;flex:1}
-.content h3{margin:6px 0}
-.content p{flex:1;color:#475569;line-height:1.5}
-.source{font-size:12px;font-weight:750;color:#c25117}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.foot a{color:#125da5;font-weight:650}
-small,.muted{color:#64748b}.muted{font-size:12px;line-height:1.5}
-.group{margin:25px 0 35px}
-#status,#syncStatus{white-space:pre-wrap;font-size:12px}
-footer{text-align:center;color:#64748b;padding:25px}
-.top-panels{display:grid;grid-template-columns:minmax(0,3fr) minmax(215px,1fr);gap:12px;align-items:stretch}
-.top-panels>.panel{min-width:0}
-.sources-panel #choices{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:14px 0}
-.action-row{margin:10px 0;gap:7px}
-.news-count{display:inline-flex;align-items:center;justify-content:center;min-width:84px;padding:8px 10px;border-radius:8px;background:#e0f2fe;color:#075985;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.news-count.empty{background:#f1f5f9;color:#64748b}
-.query-box{margin:10px 0;padding:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px}
-.query-box[hidden]{display:none}
+.secondary{background:#27405f}.secondary:hover:not(:disabled){background:#1d3350}
+.danger{background:#a42b2b}.danger:hover:not(:disabled){background:#861f1f}
+.small{font-size:11.5px;padding:3px 8px}
+label{font-weight:650;font-size:11px;color:#34475f}
+.check{display:inline-flex;align-items:center;gap:6px;font-weight:600}.check input{width:auto}
+small,.muted{color:var(--mute)}.muted{font-size:11.5px;line-height:1.4;margin:6px 0 0}
+.action-row{margin-top:8px;gap:6px;align-items:center}
+.news-count{display:inline-flex;align-items:center;justify-content:center;min-width:80px;padding:6px 10px;border-radius:7px;background:#e0f2fe;color:#075985;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.news-count.empty{background:#eef2f7;color:#64748b}.news-count:hover{background:#bae6fd}
+.query-box{margin:8px 0 0;padding:8px;background:#f4f7fb;border:1px solid #c3d0e0;border-radius:8px}.query-box[hidden]{display:none}
 .query-box textarea{font:12px ui-monospace,monospace}
-.note{padding:8px 11px;background:#fff7ed;border-left:4px solid #f59e0b;border-radius:5px;color:#92400e;font-size:12px;line-height:1.5;margin:6px 0}
-.note.info{background:#eff6ff;border-color:#3b82f6;color:#1e40af}
-.saved-list{max-height:220px;overflow:auto;border:1px solid #dbe3ee;border-radius:9px;margin:10px 0}
-.saved-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #eef2f7}
-.saved-item:last-child{border-bottom:0}
+.srcbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.srcbar b{font-size:12px}
+#choices{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+#choices .check{padding:3px 10px 3px 7px;border:1px solid #c3d0e0;border-radius:999px;background:#f4f7fb;font-size:12px;cursor:pointer}
+#choices .check:has(input:checked){background:#fff1e6;border-color:var(--accent);color:#9a4310}
+#status,#syncStatus{white-space:pre-wrap;font-size:11.5px;color:var(--mute)}
+#status{flex-basis:100%;margin:0}
+details.panel>summary{cursor:pointer;font-weight:700;font-size:13px;list-style:none;display:flex;align-items:center;gap:6px}
+details.panel>summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+details.panel[open]>summary::before{transform:rotate(90deg)}
+details.panel[open]>summary{margin-bottom:8px}
+.saved-list{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fff}
+.saved-item{display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid #eef2f7}.saved-item:last-child{border-bottom:0}
 .saved-item .name{flex:1;text-align:left;background:none;color:#125da5;padding:2px 0;font-weight:650}
-.saved-item .name:hover{text-decoration:underline}
+.saved-item .name:hover{text-decoration:underline;background:none}
 .saved-item input{width:auto}
-.box{padding:10px;background:#f5f8fc;border:1px solid #dbe3ee;border-radius:9px;margin-top:10px}
-@media(max-width:800px){.top-panels{grid-template-columns:1fr}.sources-panel #choices{flex-direction:row;flex-wrap:wrap}}
-@media(max-width:640px){.action-row button{flex:1;min-width:0}}
+.box{padding:8px;background:#f1f5fa;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.note{padding:6px 10px;background:#fff7ed;border-left:4px solid #f59e0b;border-radius:5px;color:#92400e;font-size:11.5px;line-height:1.4;margin:5px 0}
+.note.info{background:#eff6ff;border-color:#3b82f6;color:#1e40af}
+.group{margin:14px 0 18px}
+#results.preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}
+#results.preview .group{margin:0;min-width:0}#results.preview .group>h2{font-size:13px}
+.group>h2{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;padding:6px 12px;border-radius:9px;background:rgba(10,22,40,.82);color:#fff;font-size:14px;border-left:4px solid var(--accent)}
+.group>h2 small{color:#b6c8de}
+.group>p{color:#e6eef8}.group>.note{color:#92400e}.group>.note.info{color:#1e40af}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:10px}
+.card{background:#fff;border:1px solid rgba(255,255,255,.6);border-radius:11px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 12px rgba(0,0,0,.25);scroll-margin-top:60px;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.32)}
+.thumb{height:112px;background:linear-gradient(135deg,#dfe8f3,#c9d8ea);display:flex;justify-content:center;align-items:center;color:#7a8ca3;font-size:11.5px}
+.thumb img{height:100%;width:100%;object-fit:cover}
+.content{padding:9px 11px 10px;display:flex;flex-direction:column;flex:1}
+.content h3{margin:3px 0 4px;font-size:14px;line-height:1.3}
+.content p{flex:1;margin:0 0 7px;color:#475569;font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.source{font-size:10.5px;font-weight:800;color:#c25117;text-transform:uppercase;letter-spacing:.4px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px}
+.foot a{color:#125da5;font-weight:650;text-decoration:none}.foot a:hover{text-decoration:underline}
+.group>p>button{font-size:12px}
+footer{text-align:center;color:#b6c8de;padding:14px;font-size:11.5px}
+@media(max-width:700px){.field.wide{grid-column:span 1}header p{display:none}.action-row button{flex:1;min-width:0}}
 </style>
 </head>
 <body>
-<header><div><h1>◉ RSS News Reader 5.5</h1><p>Google News · Bing News · ANSA · Astrospace · fonti tecnico-scientifiche</p></div></header>
+<header><div class="bar"><h1>◉ RSS News Reader <small>5.6</small></h1><p>Google News · Bing News · ANSA · fonti tecnico-scientifiche</p></div></header>
 <main>
-<div class="top-panels">
 <section class="panel search-panel">
-  <h2>Ricerca guidata</h2>
-  <div class="row">
+  <div class="fgrid">
     <div class="field"><label for="words">Argomento</label><input id="words" placeholder="es. carbonatazione ceneri"></div>
     <div class="field"><label for="keywords">Parole chiave</label><input id="keywords" placeholder="es. CO2 OR CCS"></div>
     <div class="field"><label for="phrase">Frase esatta</label><input id="phrase" placeholder="es. cattura della CO2"></div>
     <div class="field"><label for="exclude">Escludi parole</label><input id="exclude" placeholder="es. sport, calcio"></div>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <div class="field" style="flex:2 1 300px"><label for="alt">Ricerche alternative (una per riga: frasi o parole chiave)</label><textarea id="alt" rows="2" placeholder="es. carbon capture&#10;&quot;stoccaggio della CO2&quot;"></textarea></div>
-  </div>
-  <p class="muted">Ogni alternativa viene cercata a parte e i risultati sono uniti senza duplicati: nessuna notizia trovata da una sola variante va persa. Anche i rami <b>OR</b> vengono cercati separatamente.</p>
-  <div class="row" style="margin:10px 0">
-    <div class="field"><label for="period">Periodo, applicato a tutte le fonti</label><select id="period"><option value="">Qualsiasi periodo</option><option value="1d" selected>Ultime 24 ore</option><option value="7d">Ultimi 7 giorni</option><option value="30d">Ultimi 30 giorni</option></select></div>
+    <div class="field wide"><label for="alt">Ricerche alternative (una per riga)</label><textarea id="alt" rows="2" placeholder="es. carbon capture&#10;&quot;stoccaggio della CO2&quot;"></textarea></div>
+    <div class="field"><label for="period">Periodo</label><select id="period"><option value="">Qualsiasi periodo</option><option value="1d" selected>Ultime 24 ore</option><option value="7d">Ultimi 7 giorni</option><option value="30d">Ultimi 30 giorni</option></select></div>
     <div class="field"><label for="site">Sito</label><input id="site" placeholder="es. ilsole24ore.com"></div>
-    <div class="field"><label for="local">Filtra risultati visualizzati</label><input id="local" placeholder="Cerca nel report"></div>
   </div>
   <div class="row action-row">
     <button id="search">cerca</button>
     <a id="newsCount" class="news-count" href="#firstNews" title="Vai alla prima notizia">0 notizie</a>
     <button id="preview" class="secondary" type="button">visualizza query</button>
-    <button id="reset" class="secondary">azzera ricerca</button>
+    <button id="reset" class="secondary">azzera</button>
     <button id="export" class="secondary">esporta HTML</button>
+    <input id="local" placeholder="Filtra i risultati visualizzati" aria-label="Filtra risultati visualizzati" style="width:210px;margin-left:auto">
   </div>
   <div id="queryBox" class="query-box" hidden>
-    <label for="request">Richiesta HTTP inviata al backend (fonte sostituita automaticamente)</label>
+    <label for="request">Richiesta HTTP inviata al backend ({fonte} = fonte selezionata)</label>
     <textarea id="request" rows="2" spellcheck="false"></textarea>
-    <p class="muted">{fonte} indica la fonte selezionata. Premi cerca per applicare la richiesta modificata.</p>
+    <p class="muted">Premi cerca per applicare la richiesta modificata.</p>
   </div>
-  <p class="muted">La ricerca carica fino a 300 notizie per fonte. Le notizie prive di data vengono escluse se scegli un periodo.</p>
+  <p class="muted">Ogni alternativa viene cercata a parte e i risultati sono uniti senza duplicati; anche i rami <b>OR</b>. Fino a 300 notizie per fonte; con un periodo scelto le notizie senza data sono escluse.</p>
 </section>
-<section class="panel sources-panel">
-  <h2>Fonti</h2>
-  <div id="choices"></div>
-  <p class="muted">All'apertura: 1 anteprima per fonte. Dopo una ricerca: tutti i risultati disponibili.</p>
-  <p id="status" role="status"></p>
-</section>
-</div>
 
-<section class="panel" id="savedPanel">
-  <h2>Ricerche salvate</h2>
+<section class="panel sources-panel">
+  <div class="srcbar"><b>Fonti</b><div id="choices"></div><p id="status" role="status"></p></div>
+  <p class="muted">All'apertura: 1 anteprima per fonte. Dopo una ricerca: tutti i risultati disponibili.</p>
+</section>
+
+<details class="panel" id="savedPanel">
+  <summary>Ricerche salvate e archivio</summary>
   <div class="row">
-    <div class="field" style="max-width:260px"><label for="savedName">nome ricerca</label><input id="savedName" placeholder="es. CO2 e CCS"></div>
+    <div class="field" style="max-width:240px"><label for="savedName">nome ricerca</label><input id="savedName" placeholder="es. CO2 e CCS"></div>
     <button id="save" class="secondary">salva ricerca corrente</button>
     <button id="exportJson" class="secondary" title="Scarica tutte le ricerche in un file .json">salva su file</button>
     <button id="importJson" class="secondary" title="Carica ricerche da un file .json">importa da file</button>
     <input id="importFile" type="file" accept=".json,application/json" hidden>
   </div>
   <div id="savedList" class="saved-list" aria-label="Ricerche salvate"></div>
-  <div class="row">
+  <div class="row" style="align-items:center">
     <button id="exportCombined">esporta HTML combinato (selezionate)</button>
     <label class="check"><input type="checkbox" id="incCurrent"> includi risultati attuali</label>
     <label class="check"><input type="checkbox" id="dedupeAll" checked> rimuovi duplicati tra ricerche</label>
@@ -123,18 +133,17 @@ footer{text-align:center;color:#64748b;padding:25px}
   </div>
   <div class="box">
     <div class="row">
-      <div class="field" style="max-width:280px"><label for="archiveKey">chiave archivio (almeno 8 caratteri)</label><input id="archiveKey" type="password" autocomplete="off" placeholder="la tua chiave segreta"></div>
+      <div class="field" style="max-width:260px"><label for="archiveKey">chiave archivio (min. 8 caratteri)</label><input id="archiveKey" type="password" autocomplete="off" placeholder="la tua chiave segreta"></div>
       <button id="sync" class="secondary">sincronizza con il server</button>
     </div>
-    <p class="muted">Le ricerche sono sempre salvate nel browser. Con una chiave vengono copiate anche sul server, e ritrovate su altri dispositivi inserendo la stessa chiave: trattala come una password. Per un backup sicuro usa anche "salva su file".</p>
+    <p class="muted">Le ricerche sono sempre salvate nel browser. Con una chiave vengono copiate anche sul server e ritrovate su altri dispositivi con la stessa chiave: trattala come una password. Per un backup sicuro usa anche "salva su file".</p>
     <p id="syncStatus" class="muted" role="status"></p>
   </div>
-</section>
+</details>
 
 <div id="results"></div>
 </main>
 <footer>Le miniature dipendono dalla disponibilità presso gli editori. Nessuna immagine viene inventata.</footer>
-
 <script>
 'use strict';
 const API = 'https://rss-news-reader.onrender.com';
@@ -319,6 +328,7 @@ function render() {
   const count = selected().reduce((n, s) => n + (state[s]?.items || []).filter(a => textOf(a).includes(filter)).length, 0);
   $('newsCount').textContent = count + ' ' + (count === 1 ? 'notizia' : 'notizie');
   $('newsCount').classList.toggle('empty', count === 0);
+  $('results').classList.toggle('preview', !searched);
   $('results').innerHTML = selected().map(s => {
     const v = state[s];
     if (!v) return '';
@@ -549,6 +559,9 @@ if ($('archiveKey').value) sync();
 </script>
 </body>
 </html>
+
+
+
 
 
 
