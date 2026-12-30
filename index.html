@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RSS News Reader 5.1</title>
+<title>RSS News Reader 5.2</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:16px system-ui,Arial;color:#203047;background:#f1f5f9}
@@ -62,7 +62,7 @@ footer{text-align:center;color:#64748b;padding:25px}
 </style>
 </head>
 <body>
-<header><div><h1>◉ RSS News Reader 5.1</h1><p>Google News · Bing News · ANSA · WIRED</p></div></header>
+<header><div><h1>◉ RSS News Reader 5.2</h1><p>Google News · Bing News · ANSA · Astrospace</p></div></header>
 <main>
 <div class="top-panels">
 <section class="panel search-panel">
@@ -102,7 +102,7 @@ footer{text-align:center;color:#64748b;padding:25px}
     <label class="check"><input type="checkbox" value="ansa" checked> ANSA</label>
     <label class="check"><input type="checkbox" value="google" checked> Google News</label>
     <label class="check"><input type="checkbox" value="bing" checked> Bing News</label>
-    <label class="check"><input type="checkbox" value="wired" checked> WIRED</label>
+    <label class="check"><input type="checkbox" value="astrospace" checked> Astrospace</label>
   </div>
   <p class="muted">All'apertura: 3 anteprime per fonte. Dopo una ricerca: tutti i risultati disponibili.</p>
   <p id="status" role="status"></p>
@@ -144,7 +144,7 @@ footer{text-align:center;color:#64748b;padding:25px}
 'use strict';
 const API = 'https://rss-news-reader.onrender.com';
 const STORAGE = 'rss_news_reader_saved_v34', KEYSTORE = 'rss_news_reader_archive_key';
-const names = {ansa: 'ANSA', wired: 'WIRED', google: 'Google News', bing: 'Bing News'};
+const names = {ansa: 'ANSA', astrospace: 'Astrospace', google: 'Google News', bing: 'Bing News'};
 const FIELDS = ['words', 'keywords', 'phrase', 'exclude', 'site', 'alt', 'period', 'local'];
 const FULL_LIMIT = 300;
 const $ = id => document.getElementById(id);
@@ -230,7 +230,7 @@ async function fetchSource(def, source, limit, offset = 0) {
   // Meno di 3 notizie nelle 24h con query vuota: mostra le ultime disponibili senza filtro, segnalandolo.
   const empty = !queryFor(def, source).trim() && !altsFor(def, source).length;
   const recent = (def.requestOverride?.period ?? def.fields.period) === '1d';
-  if ((source === 'bing' || source === 'wired') && empty && recent && (!data || data.total < 3)) {
+  if ((source === 'bing' || source === 'astrospace') && empty && recent && (!data || data.total < 3)) {
     try {
       const unfiltered = await fetchNews(def, source, limit, offset, '');
       if (unfiltered.total > (data?.total || 0)) { data = unfiltered; error = null; fallback = true; }
@@ -500,7 +500,7 @@ async function exportCombined() {
       const saved = data[name];
       if (!saved || saved.deleted) continue;
       $('status').textContent = `Eseguo la ricerca ${i + 1}/${picked.length}: ${name}...`;
-      const def = {fields: saved.fields || {}, sources: saved.sources?.length ? saved.sources : Object.keys(names), requestOverride: saved.requestOverride || null};
+      const def = {fields: saved.fields || {}, sources: (saved.sources || []).filter(s => names[s]).length ? saved.sources.filter(s => names[s]) : Object.keys(names), requestOverride: saved.requestOverride || null};
       const st = Object.fromEntries(await Promise.all(def.sources.map(async s => [s, await fetchSource(def, s, FULL_LIMIT)])));
       const section = sectionFrom(name, def, st);
       await fillImages(section.items, null);
@@ -546,4 +546,5 @@ if ($('archiveKey').value) sync();
 </script>
 </body>
 </html>
+
 
