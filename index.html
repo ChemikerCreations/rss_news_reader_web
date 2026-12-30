@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RSS News Reader 5.8</title>
+<title>RSS News Reader 5.9</title>
 <style>
 :root{--navy:#0f2038;--navy2:#1a3250;--accent:#f0782a;--accent2:#d9621a;--ink:#1d2b40;--mute:#5d6f86;--line:#d6e0ec}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#28446a url(bg.jpg) center/cover fixed no-repeat,url(bg.svg) center top/cover fixed no-repeat}
+body{margin:0;font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);background-color:#28446a;background-image:url(bg.jpg),url(bg.svg);background-position:center,center top;background-size:cover,cover;background-repeat:no-repeat;background-attachment:fixed}
 body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(20,40,70,.04),rgba(16,32,58,.26));z-index:-1}
 header{background:rgba(16,34,60,.78);backdrop-filter:blur(6px);border-bottom:2px solid var(--accent);color:#fff;padding:8px 16px;position:sticky;top:0;z-index:20}
 header .bar{max-width:1180px;margin:auto;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -63,7 +63,7 @@ details.panel[open]>summary{margin-bottom:8px}
 #results.preview .group{margin:0;min-width:0}#results.preview .group>h2{font-size:13px}
 .group>h2{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;padding:6px 12px;border-radius:9px;background:rgba(16,34,60,.8);color:#fff;font-size:14px;border-left:4px solid var(--accent)}
 .group>h2 small{color:#b6c8de}
-.group>p{color:#e6eef8}.group>.note{color:#92400e}.group>.note.info{color:#1e40af}
+.group>p{color:#e6eef8;background:rgba(16,34,60,.78);padding:4px 10px;border-radius:7px;display:inline-block}.group>p:has(button){background:none;padding:0;display:block}.group>.note{color:#92400e}.group>.note.info{color:#1e40af}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:10px}
 .card{background:#fff;border:1px solid rgba(255,255,255,.6);border-radius:11px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 12px rgba(0,0,0,.25);scroll-margin-top:60px;transition:transform .12s,box-shadow .12s}
 .card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.32)}
@@ -76,12 +76,12 @@ details.panel[open]>summary{margin-bottom:8px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px}
 .foot a{color:#125da5;font-weight:650;text-decoration:none}.foot a:hover{text-decoration:underline}
 .group>p>button{font-size:12px}
-footer{text-align:center;color:#d3e0ef;padding:14px;font-size:11.5px;text-shadow:0 1px 3px rgba(0,0,0,.6)}footer a{color:#ffd2b0}
+footer{max-width:1180px;margin:6px auto 14px;text-align:center;color:#d3e0ef;padding:8px 14px;font-size:11.5px;background:rgba(16,34,60,.8);border-radius:10px}footer a{color:#ffd2b0}
 @media(max-width:700px){.field.wide{grid-column:span 1}header p{display:none}.action-row button{flex:1;min-width:0}}
 </style>
 </head>
 <body>
-<header><div class="bar"><h1>◉ RSS News Reader <small>5.8</small></h1><p>Google News · Bing News · ANSA · fonti tecnico-scientifiche</p></div></header>
+<header><div class="bar"><h1>◉ RSS News Reader <small>5.9</small></h1><p>Google News · Bing News · ANSA · fonti tecnico-scientifiche</p></div></header>
 <main>
 <section class="panel search-panel">
   <div class="fgrid">
@@ -559,6 +559,8 @@ if ($('archiveKey').value) sync();
 </script>
 </body>
 </html>
+
+
 
 
 
