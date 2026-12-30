@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RSS News Reader 5.2</title>
+<title>RSS News Reader 5.3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:16px system-ui,Arial;color:#203047;background:#f1f5f9}
@@ -62,7 +62,7 @@ footer{text-align:center;color:#64748b;padding:25px}
 </style>
 </head>
 <body>
-<header><div><h1>◉ RSS News Reader 5.2</h1><p>Google News · Bing News · ANSA · Astrospace</p></div></header>
+<header><div><h1>◉ RSS News Reader 5.3</h1><p>Google News · Bing News · ANSA · Astrospace</p></div></header>
 <main>
 <div class="top-panels">
 <section class="panel search-panel">
@@ -71,7 +71,7 @@ footer{text-align:center;color:#64748b;padding:25px}
     <div class="field"><label for="words">Argomento</label><input id="words" placeholder="es. carbonatazione ceneri"></div>
     <div class="field"><label for="keywords">Parole chiave</label><input id="keywords" placeholder="es. CO2 OR CCS"></div>
     <div class="field"><label for="phrase">Frase esatta</label><input id="phrase" placeholder="es. cattura della CO2"></div>
-    <div class="field"><label for="exclude">Escludi parole (Google)</label><input id="exclude" placeholder="es. sport, calcio"></div>
+    <div class="field"><label for="exclude">Escludi parole</label><input id="exclude" placeholder="es. sport, calcio"></div>
   </div>
   <div class="row" style="margin-top:10px">
     <div class="field" style="flex:2 1 300px"><label for="alt">Ricerche alternative (una per riga: frasi o parole chiave)</label><textarea id="alt" rows="2" placeholder="es. carbon capture&#10;&quot;stoccaggio della CO2&quot;"></textarea></div>
@@ -79,7 +79,7 @@ footer{text-align:center;color:#64748b;padding:25px}
   <p class="muted">Ogni alternativa viene cercata a parte e i risultati sono uniti senza duplicati: nessuna notizia trovata da una sola variante va persa. Anche i rami <b>OR</b> vengono cercati separatamente.</p>
   <div class="row" style="margin:10px 0">
     <div class="field"><label for="period">Periodo, applicato a tutte le fonti</label><select id="period"><option value="">Qualsiasi periodo</option><option value="1d" selected>Ultime 24 ore</option><option value="7d">Ultimi 7 giorni</option><option value="30d">Ultimi 30 giorni</option></select></div>
-    <div class="field"><label for="site">Sito (Google)</label><input id="site" placeholder="es. ilsole24ore.com"></div>
+    <div class="field"><label for="site">Sito</label><input id="site" placeholder="es. ilsole24ore.com"></div>
     <div class="field"><label for="local">Filtra risultati visualizzati</label><input id="local" placeholder="Cerca nel report"></div>
   </div>
   <div class="row action-row">
@@ -164,7 +164,6 @@ function basicQuery(f) {
   return [f.words, f.keywords, (f.phrase || '').trim() ? '"' + f.phrase.trim() + '"' : ''].map(s => (s || '').trim()).filter(Boolean).join(' ');
 }
 function decorate(f, source, q) {
-  if (source !== 'google') return q;
   const site = (f.site || '').trim().replace(/^https?:\/\//, '');
   return [q, ...(f.exclude || '').split(/[,;\s]+/).filter(Boolean).map(x => '-' + x), site ? 'site:' + site : ''].filter(Boolean).join(' ');
 }
@@ -546,5 +545,6 @@ if ($('archiveKey').value) sync();
 </script>
 </body>
 </html>
+
 
 
